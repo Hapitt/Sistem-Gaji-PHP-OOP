@@ -17,6 +17,16 @@ $totalLembur = $totalLembur ? $totalLembur : 0;
 // Hitung total gaji yang sudah dibayarkan
 $totalGaji = $conn->query("SELECT SUM(total_pendapatan) as total FROM gaji")->fetch_assoc()['total'];
 $totalGaji = $totalGaji ? $totalGaji : 0;
+
+// Ambil 5 karyawan terbaru
+$queryKaryawan = "
+    SELECT k.id_karyawan, k.nama, k.divisi, j.jabatan, k.jenis_kelamin, k.status, k.created_at
+    FROM karyawan k
+    JOIN jabatan j ON k.id_jabatan = j.id_jabatan
+    ORDER BY k.created_at DESC
+    LIMIT 5
+";
+$karyawanTerbaru = $conn->query($queryKaryawan);
 ?>
 
 <!DOCTYPE html>
@@ -59,6 +69,47 @@ $totalGaji = $totalGaji ? $totalGaji : 0;
                     <i class="fas fa-clock fa-3x text-danger"></i>
                     <h5 class="mt-3">Total Lembur</h5>
                     <p class="fw-bold"><?= $totalLembur ?> Jam</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-clock me-2"></i>Karyawan Terbaru</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nama</th>
+                                <th>Divisi</th>
+                                <th>Jabatan</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Status</th>
+                                <th>Tanggal Ditambahkan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if ($karyawanTerbaru->num_rows > 0): ?>
+                                <?php while ($row = $karyawanTerbaru->fetch_assoc()): ?>
+                                    <tr>
+                                        <td><?= htmlspecialchars($row['nama']) ?></td>
+                                        <td><?= htmlspecialchars($row['divisi']) ?></td>
+                                        <td><?= htmlspecialchars($row['jabatan']) ?></td>
+                                        <td><?= htmlspecialchars($row['jenis_kelamin']) ?></td>
+                                        <td><?= htmlspecialchars($row['status']) ?></td>
+                                        <td><?= date('d-m-Y', strtotime($row['created_at'])) ?></td>
+                                    </tr>
+                                <?php endwhile; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Belum ada data karyawan</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                    <a href="?page=karyawan" class="btn btn-primary btn-sm">Lihat Semua Karyawan</a>
                 </div>
             </div>
         </div>
