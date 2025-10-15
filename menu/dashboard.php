@@ -18,13 +18,13 @@ $totalLembur = $totalLembur ? $totalLembur : 0;
 $totalGaji = $conn->query("SELECT SUM(total_pendapatan) as total FROM gaji")->fetch_assoc()['total'];
 $totalGaji = $totalGaji ? $totalGaji : 0;
 
-// Ambil 5 karyawan terbaru
+// Ambil 8 karyawan terbaru (termasuk foto)
 $queryKaryawan = "
-    SELECT k.id_karyawan, k.nama, k.divisi, j.jabatan, k.jenis_kelamin, k.status, k.created_at
+    SELECT k.id_karyawan, k.nama, k.divisi, j.jabatan, k.jenis_kelamin, k.status, k.foto, k.created_at
     FROM karyawan k
     JOIN jabatan j ON k.id_jabatan = j.id_jabatan
     ORDER BY k.created_at DESC
-    LIMIT 5
+    LIMIT 8
 ";
 $karyawanTerbaru = $conn->query($queryKaryawan);
 ?>
@@ -38,10 +38,12 @@ $karyawanTerbaru = $conn->query($queryKaryawan);
     <title>Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+ 
 </head>
 
 <body>
     <div class="container mt-5">
+        <!-- Statistik Karyawan -->
         <div class="row text-center g-4">
             <div class="col-md-3">
                 <div class="card shadow p-3">
@@ -73,43 +75,42 @@ $karyawanTerbaru = $conn->query($queryKaryawan);
             </div>
         </div>
 
+        <!-- Karyawan Terbaru -->
         <div class="mt-5">
             <div class="card shadow">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0"><i class="fas fa-user-clock me-2"></i>Karyawan Terbaru</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-bordered table-striped">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Nama</th>
-                                <th>Divisi</th>
-                                <th>Jabatan</th>
-                                <th>Jenis Kelamin</th>
-                                <th>Status</th>
-                                <th>Tanggal Ditambahkan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if ($karyawanTerbaru->num_rows > 0): ?>
-                                <?php while ($row = $karyawanTerbaru->fetch_assoc()): ?>
-                                    <tr>
-                                        <td><?= htmlspecialchars($row['nama']) ?></td>
-                                        <td><?= htmlspecialchars($row['divisi']) ?></td>
-                                        <td><?= htmlspecialchars($row['jabatan']) ?></td>
-                                        <td><?= htmlspecialchars($row['jenis_kelamin']) ?></td>
-                                        <td><?= htmlspecialchars($row['status']) ?></td>
-                                        <td><?= date('d-m-Y', strtotime($row['created_at'])) ?></td>
-                                    </tr>
-                                <?php endwhile; ?>
-                            <?php else: ?>
-                                <tr>
-                                    <td colspan="6" class="text-center text-muted">Belum ada data karyawan</td>
-                                </tr>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                    <a href="?page=karyawan" class="btn btn-primary btn-sm">Lihat Semua Karyawan</a>
+                    <div class="row g-4">
+                        <?php if ($karyawanTerbaru->num_rows > 0): ?>
+                            <?php while ($row = $karyawanTerbaru->fetch_assoc()): ?>
+                                <?php
+                                $fotoPath = !empty($row['foto']) && file_exists(__DIR__ . '/../uploads/' . $row['foto'])
+                                    ? 'uploads/' . htmlspecialchars($row['foto'])
+                                    : 'uploads/default.jpg';
+                                ?>
+                                <div class="col-md-3">
+                                    <div class="card employee-card shadow-sm">
+                                        <img src="<?= $fotoPath ?>" alt="<?= htmlspecialchars($row['nama']) ?>">
+                                        <div class="employee-info text-center">
+                                            <h6><?= htmlspecialchars($row['nama']) ?></h6>
+                                            <p><strong><?= htmlspecialchars($row['jabatan']) ?></strong></p>
+                                            <p><?= htmlspecialchars($row['divisi']) ?></p>
+                                            <p class="text-muted small mb-0">
+                                                Ditambahkan: <?= date('d M Y', strtotime($row['created_at'])) ?>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <p class="text-center text-muted">Belum ada data karyawan</p>
+                        <?php endif; ?>
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="?page=karyawan" class="btn btn-primary btn-sm">Lihat Semua Karyawan</a>
+                    </div>
                 </div>
             </div>
         </div>
